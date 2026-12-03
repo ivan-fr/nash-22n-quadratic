@@ -38,7 +38,7 @@ def G_ray7_d1 : Fin 2 → Fin 4 → ℝ
   | ⟨0, _⟩, ⟨3, _⟩ => -3
   | ⟨1, _⟩, ⟨0, _⟩ => 5
   | ⟨1, _⟩, ⟨1, _⟩ => -5
-  | ⟨1, _⟩, ⟨2, _⟩ => 0
+  | ⟨1, _⟩, ⟨2, _⟩ => 1
   | ⟨1, _⟩, ⟨3, _⟩ => 3
 
 def G_ray7_u2 : Fin 2 → Fin 2 → Fin 4 → ℝ
@@ -83,7 +83,7 @@ private lemma G_ray7_evalD0 (p : Profile224) :
 private lemma G_ray7_evalD1 (p : Profile224) :
     G_ray7.evalD1 p =
       (-3 + 8 * p.x) * p.z0 + (-1 - 4 * p.x) * p.z1 +
-      (4 - 4 * p.x) * p.z2 + (-3 + 6 * p.x) * p.z3 := by
+      (4 - 3 * p.x) * p.z2 + (-3 + 6 * p.x) * p.z3 := by
   unfold Game224.evalD1 G_ray7 G_ray7_d1; ring
 
 private lemma G_ray7_evalU2_0 (p : Profile224) : G_ray7.evalU2 p 0 = 0 := by
@@ -117,13 +117,13 @@ private lemma rsqrt133_p4 : Real.sqrt 133 ^ 4 = 17689 := by
 private lemma rsqrt133_bounds : (11532562 : ℝ) / 1000000 < Real.sqrt 133 ∧ Real.sqrt 133 < 11532563 / 1000000 := by
   have h0 : 0 ≤ Real.sqrt 133 := Real.sqrt_nonneg 133; have hsq := rsqrt133_sq; constructor <;> nlinarith
 
-def rayEq1 : Profile224 := ⟨13 / 24, 13 / 16, 0, 223 / 831, 350 / 831, 86 / 277⟩
+def rayEq1 : Profile224 := ⟨13 / 24, 13 / 16, 0, 1331 / 4307, 4900 / 12921, 4028 / 12921⟩
 
-def rayEq2 : Profile224 := ⟨5 / 8, 15 / 16, 0, 161 / 641, 814 / 1923, 626 / 1923⟩
+def rayEq2 : Profile224 := ⟨5 / 8, 15 / 16, 0, 1291 / 4331, 1628 / 4331, 1412 / 4331⟩
 
-def rayEq3 : Profile224 := ⟨3 / 8, 35 / 48, 1801 / 2776, 0, 225 / 2776, 375 / 1388⟩
+def rayEq3 : Profile224 := ⟨3 / 8, 35 / 48, 4217 / 6392, 0, 225 / 3196, 1725 / 6392⟩
 
-def rayEq4 : Profile224 := ⟨1 / 8, 11 / 16, 3 / 8, 0, 3 / 8, 1 / 4⟩
+def rayEq4 : Profile224 := ⟨1 / 8, 11 / 16, 1515 / 3944, 0, 723 / 1972, 983 / 3944⟩
 
 def rayEq5 : Profile224 :=
   let s := Real.sqrt 5
@@ -140,8 +140,8 @@ def rayEq6 : Profile224 :=
 def rayEq7 : Profile224 :=
   let s := Real.sqrt 133
   ⟨(35 + s) / 48, (13 - s) / 32,
-   (-112091 + 9910 * s) / 9757, (86351 - 6896 * s) / 29271,
-   (279193 - 22834 * s) / 29271, 0⟩
+   (-1511048 + 133212 * s) / 104345, (491625 - 39632 * s) / 104345,
+   (1123768 - 93580 * s) / 104345, 0⟩
 
 theorem rayEq1_cert : G_ray7.IsStrictRegularNashEq rayEq1 ∧ rayEq1.IsSupport223 := by
   have hm0 : decide (0 < rayEq1.x ∧ rayEq1.x < 1) = true := decide_eq_true ⟨by unfold rayEq1; norm_num, by unfold rayEq1; norm_num⟩
