@@ -51,6 +51,7 @@ jobs:
           #print axioms Nash22n.upper_bound_226_91
           #print axioms Nash22n.G29_has_29_regular_nash_equilibria
           #print axioms Nash22n.G29_shapley_index_signs
+          #print axioms Nash22n.G_ray7_has_7_regular_223_equilibria
           #print axioms Nash22n.all_13824_ords_pruned_or_in_76
           #print axioms Nash22n.all_76_orbits_le_34
           #print axioms Nash22n.upper_bound_224_33

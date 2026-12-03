@@ -891,31 +891,39 @@ fn verify_upper_bound_224() {
 }
 
 // ============================================================================
-// Part 3: Sharpness Witness of the Hyperbolic-Paraboloid Ray Theorem (7 hits)
+// Part 3: Full 2x2x4 Game G_ray7 Realizing All 7 Strictly Regular (2,2,3) Nash Equilibria
 // ============================================================================
 
 fn verify_ray_sharpness_7() {
-    // Corner payoffs u2[i][j][k] on (0,1)^2 obtained from O=(0,0,-1) and
-    // v0=(1,3,4), v1=(-3,-1,4), v2=(1,1,3), v3=(1,-3,-11) via x=8u-4, y=16v-12:
-    let w: [[[f64; 4]; 2]; 2] = [
+    let d0_r: [[f64; 4]; 2] = [[-5.0, 2.0, 1.0, -5.0], [4.0, 2.0, 2.0, -4.0]];
+    let d1_r: [[f64; 4]; 2] = [[-3.0, -1.0, 4.0, -3.0], [5.0, -5.0, 0.0, 3.0]];
+    let u2_r: [[[f64; 4]; 2]; 2] = [
         [[0.0, -178.0, -373.0, -113.0], [0.0, 62.0, 179.0, 55.0]],
         [[0.0, 6.0, 15.0, -45.0], [0.0, -10.0, -73.0, -5.0]],
     ];
-    let eval_w = |u: f64, v: f64, k: usize| -> f64 {
-        (1.0 - u) * (1.0 - v) * w[0][0][k]
-            + u * (1.0 - v) * w[1][0][k]
-            + (1.0 - u) * v * w[0][1][k]
-            + u * v * w[1][1][k]
+    let eval_u2_r = |u: f64, v: f64, k: usize| -> f64 {
+        (1.0 - u) * (1.0 - v) * u2_r[0][0][k]
+            + u * (1.0 - v) * u2_r[1][0][k]
+            + (1.0 - u) * v * u2_r[0][1][k]
+            + u * v * u2_r[1][1][k]
+    };
+    let u2_dx_r = |v: f64, k: usize| -> f64 {
+        (1.0 - v) * (u2_r[1][0][k] - u2_r[0][0][k]) + v * (u2_r[1][1][k] - u2_r[0][1][k])
+    };
+    let u2_dy_r = |u: f64, k: usize| -> f64 {
+        (1.0 - u) * (u2_r[0][1][k] - u2_r[0][0][k]) + u * (u2_r[1][1][k] - u2_r[1][0][k])
     };
     let mut hits = 0usize;
+    let mut min_z = f64::INFINITY;
+    let mut min_slack = f64::INFINITY;
     for d in 0..4usize {
         let act: Vec<usize> = (0..4).filter(|&k| k != d).collect();
         let (k1, k2, k3) = (act[0], act[1], act[2]);
         let bil = |ka: usize, kb: usize| -> (f64, f64, f64, f64) {
-            let v00 = w[0][0][kb] - w[0][0][ka];
-            let v10 = w[1][0][kb] - w[1][0][ka];
-            let v01 = w[0][1][kb] - w[0][1][ka];
-            let v11 = w[1][1][kb] - w[1][1][ka];
+            let v00 = u2_r[0][0][kb] - u2_r[0][0][ka];
+            let v10 = u2_r[1][0][kb] - u2_r[1][0][ka];
+            let v01 = u2_r[0][1][kb] - u2_r[0][1][ka];
+            let v11 = u2_r[1][1][kb] - u2_r[1][1][ka];
             (v00, v10 - v00, v01 - v00, v11 - v10 - v01 + v00)
         };
         let (a0, ax, ay, axy) = bil(k1, k2);
@@ -928,17 +936,39 @@ fn verify_ray_sharpness_7() {
             if den.abs() < 1e-12 { continue; }
             let v = -(a0 + ax * u) / den;
             if u > 1e-9 && u < 1.0 - 1e-9 && v > 1e-9 && v < 1.0 - 1e-9 {
-                let vals = [eval_w(u, v, 0), eval_w(u, v, 1), eval_w(u, v, 2), eval_w(u, v, 3)];
+                let vals = [eval_u2_r(u, v, 0), eval_u2_r(u, v, 1), eval_u2_r(u, v, 2), eval_u2_r(u, v, 3)];
                 let mx = vals[k1];
                 if (vals[k2] - mx).abs() < 1e-9 && (vals[k3] - mx).abs() < 1e-9 && vals[d] < mx - 1e-6 {
+                    // Solve Player 0 & Player 1 indifference for Player 2 weights z[k1], z[k2], z[k3]
+                    let r0 = |k: usize| (1.0 - v) * d0_r[0][k] + v * d0_r[1][k];
+                    let r1 = |k: usize| (1.0 - u) * d1_r[0][k] + u * d1_r[1][k];
+                    let m00 = r0(k2) - r0(k1);
+                    let m01 = r0(k3) - r0(k1);
+                    let m10 = r1(k2) - r1(k1);
+                    let m11 = r1(k3) - r1(k1);
+                    let det_m = m00 * m11 - m01 * m10;
+                    assert!(det_m.abs() > 1e-9);
+                    let z2 = (-r0(k1) * m11 + r1(k1) * m01) / det_m;
+                    let z3 = (-m00 * r1(k1) + m10 * r0(k1)) / det_m;
+                    let z1 = 1.0 - z2 - z3;
+                    assert!(z1 > 0.05 && z2 > 0.05 && z3 > 0.05);
+                    let j00 = u2_dx_r(v, k2) - u2_dx_r(v, k1);
+                    let j01 = u2_dy_r(u, k2) - u2_dy_r(u, k1);
+                    let j10 = u2_dx_r(v, k3) - u2_dx_r(v, k1);
+                    let j11 = u2_dy_r(u, k3) - u2_dy_r(u, k1);
+                    let det_j = det_m * (j00 * j11 - j01 * j10);
+                    assert!(det_j.abs() > 1e-6);
+                    min_z = min_z.min(z1).min(z2).min(z3);
+                    min_slack = min_slack.min(mx - vals[d]);
                     hits += 1;
                 }
             }
         }
     }
-    assert_eq!(hits, 7, "Expected 7 active triple-indifference points!");
+    assert_eq!(hits, 7, "Expected 7 strictly regular (2,2,3) Nash equilibria!");
     println!(
-        "[PASS] Check 3 (Ray Theorem Sharpness): explicit 4-bilinear witness realizes all 7 strict triple points in (0,1)^2!"
+        "[PASS] Check 3 (Ray Theorem Game-Theoretic Sharpness): full 2x2x4 game G_ray7 realizes all 7 strictly regular (2,2,3) Nash equilibria! (min z_k = {:.4}, min u2 slack = {:.4})",
+        min_z, min_slack
     );
 }
 

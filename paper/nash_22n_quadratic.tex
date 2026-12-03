@@ -44,11 +44,11 @@
 \begin{document}
 
 \begin{abstract}
-Let $\mu(d_1,d_2,n)$ denote the maximum number of regular Nash equilibria in a generic $d_1 \times d_2 \times n$ three-player normal-form game. For $2 \times 2 \times n$ games, Vid\={u}nas's algebraic-geometric bound $V(2,2,n) = (n^3 + 6n^2 + 8n)/3$ and the subgame double-counting bound $(n^3 + 14n)/3$ both grow cubically as $\Theta(n^3)$. We break this cubic barrier by a full factor of $n$ for every $n \ge 5$, proving the quadratic upper bound
+Let $\mu(d_1,d_2,n)$ denote the maximum number of regular Nash equilibria in a generic $d_1 \times d_2 \times n$ three-player normal-form game. For $2 \times 2 \times n$ games, Vid\={u}nas's algebraic-geometric bound $V(2,2,n) = (n^3 + 6n^2 + 8n)/3$ and the subgame double-counting bound $(n^3 + 14n)/3$ both grow cubically as $\Theta(n^3)$. Extending the convex-polytope / Upper Bound Theorem framework of Keiding and von~Stengel from bimatrix games to three-player games via the Segre embedding, we obtain---to our knowledge---the first quadratic upper bound on $\mu(2,2,n)$ for all $n \ge 5$:
 \[
-  \mu(2,2,n) \le \left\lfloor \frac{11n^2 - 5n}{4} \right\rfloor \qquad (\text{and } -1 \text{ when even})
+  \mu(2,2,n) \le \left\lfloor \frac{11n^2 - 5n}{4} \right\rfloor \qquad (\text{and } -1 \text{ when even}),
 \]
-(improving first to $3n^2 - 2n$ via convex geometry alone, then to $2.75\,n^2 - 1.25\,n$). The proof lifts Player~2's $n$ bilinear payoff tables to points $p_1,\dots,p_n \in \R^4$ via the Segre map $(x,y) \mapsto (1-x,x)\otimes(1-y,y)$, observes that every equilibrium with Player~2 support $S$ corresponds to an exposed $(|S|-1)$-face of the simplicial $4$-polytope $Q = \conv(p_1,\dots,p_n)$, and combines four-dimensional Euler--Simplicial double counting ($f_2(Q) \le n(n-3)$) with a new five-line linear-algebraic \emph{Hyperbolic-Paraboloid Ray Theorem} showing that any generic $2 \times 2 \times 4$ game has at most $7$ equilibria of support type $(2,2,3)$ (strictly beating $2\binom{4}{3} = 8$, with geometric sharpness $7$ realized by an explicit four-surface witness on $(0,1)^2$).
+improving first to $3n^2 - 2n$ via convex geometry alone, then to $2.75\,n^2 - 1.25\,n$. The proof lifts Player~2's $n$ bilinear payoff tables to points $p_1,\dots,p_n \in \R^4$ via $(x,y) \mapsto (1-x,x)\otimes(1-y,y)$, observes that every equilibrium with Player~2 support $S$ spans an exposed $(|S|-1)$-face of the simplicial $4$-polytope $Q = \conv(p_1,\dots,p_n)$, and combines four-dimensional Euler--Simplicial double counting ($f_2(Q) \le n(n-3)$) with a new five-line linear-algebraic \emph{Hyperbolic-Paraboloid Ray Theorem} showing that any generic $2 \times 2 \times 4$ game has at most $7$ equilibria of support type $(2,2,3)$ (strictly beating $2\binom{4}{3} = 8$), together with an explicit full $2 \times 2 \times 4$ integer game $G_{\mathrm{ray7}}$ formally certified to realize all $7$ strictly regular $(2,2,3)$ Nash equilibria.
 
 In general dimensions $d_1 \times d_2 \times n$, the same Segre--Polytope lift combined with McMullen's Upper Bound Theorem yields $\mu(d_1,d_2,n) = O(n^{\lfloor d_1 d_2 / 2 \rfloor})$, strictly dropping Vid\={u}nas's exponent $\Theta(n^{d_1+d_2-1})$ for every $2 \times d \times n$ ($d \ge 2$) and for $3 \times 3 \times n$, with explicit cyclic-polytope face bounds $f_3(C_6(n)) = n(n^2-8n+17)/2$ and $f_4(C_9(n)) = (n^4-20n^3+165n^2-650n+1008)/4$. Finally, for $2 \times 2 \times 4$ games we narrow the maximum to $29 \le \mu(2,2,4) \le 33$ (restricting $\mu(2,2,4)$ to $\{29,31,33\}$, down from Vid\={u}nas's $64$ and our prior $35$), via an explicit small-integer game $G_{29}$ ($\max|\text{entry}| = 39$, all $29$ equilibria in quadratic radicals $\Q(\sqrt{D})$ with exact Shapley index sum $+1$) and an exhaustive pure-kernel Lean~4.36.0 \texttt{decide} proof over all $24^4 \cdot 2^{16} = 21{,}743{,}271{,}936$ generic sign patterns, yielding the cascade bounds $\mu(2,2,5) \le 57$ and $\mu(2,2,6) \le 91$.
 \end{abstract}
@@ -57,15 +57,15 @@ In general dimensions $d_1 \times d_2 \times n$, the same Segre--Polytope lift c
 
 \section{Introduction and Main Results}
 
-A fundamental open problem in algorithmic and algebraic game theory is to determine $\mu(d_1,\dots,d_k)$, the maximum number of Nash equilibria~\cite{Nash1951} of a generic $k$-player normal-form game with strategy counts $d_1,\dots,d_k$. For two-player games, von~Stengel~\cite{vonStengel1999} broke the trivial exponential barrier for $n \times n$ games, and Ickstadt, Theobald, and von~Stengel~\cite{IckstadtTheobaldVonStengel2025} recently advanced bimatrix bounds via stable sets. For multiplayer games, McKelvey and McLennan~\cite{McKelveyMcLennan1997} established the exact maximal number $c(s_1,\dots,s_k)$ of totally mixed regular equilibria on a fixed support $(s_1,\dots,s_k)$ via Bernstein--Khovanskii--\allowbreak Kushnirenko mixed volumes, and Vid\={u}nas~\cite{Vidunas2017} summed these mixed-volume bounds over all supports to obtain the benchmark universal upper bound $V(d_1,\dots,d_k)$.
+A fundamental open problem in algorithmic and algebraic game theory is to determine $\mu(d_1,\dots,d_k)$, the maximum number of Nash equilibria~\cite{Nash1951} of a generic $k$-player normal-form game with strategy counts $d_1,\dots,d_k$. For two-player bimatrix games, Keiding~\cite{Keiding1997} and von~Stengel~\cite{vonStengel1999} introduced the convex-polytope / McMullen Upper Bound Theorem approach via best-response polytopes and cyclic polytopes, and Ickstadt, Theobald, and von~Stengel~\cite{IckstadtTheobaldVonStengel2025} recently advanced bimatrix bounds via stable sets. For multiplayer games ($k \ge 3$), where payoff equations become multilinear, McKelvey and McLennan~\cite{McKelveyMcLennan1997} established the exact maximal number $c(s_1,\dots,s_k)$ of totally mixed regular equilibria on a fixed support $(s_1,\dots,s_k)$ via Bernstein--Khovanskii--\allowbreak Kushnirenko mixed volumes, and Vid\={u}nas~\cite{Vidunas2017} summed these mixed-volume bounds over all supports to obtain the benchmark universal upper bound $V(d_1,\dots,d_k)$.
 
-For binary games $2^k$, Hertling and Vuji\'{c}~\cite{HertlingVujic2024} recently refined the known bounds, and the exact values $\mu(2,2,2,2) = 45$ and $\mu(2,2,3) = 17$ were established in our companion preprints~\cite{Besevic2026Exact45,Besevic2026Exact223} (see also Jahani and von~Stengel~\cite{JahaniVonStengel2022} for automated analysis of $2\times 2\times 2$ games). For the asymmetric family $2 \times 2 \times n$, however, every previously available universal upper bound---both Vid\={u}nas's benchmark
+For binary games $2^k$, Hertling and Vuji\'{c}~\cite{HertlingVujic2024} recently refined the known bounds, and the exact values $\mu(2,2,2,2) = 45$ and $\mu(2,2,3) = 17$ were established in our companion preprints~\cite{Besevic2026Exact45,Besevic2026Exact223} (see also Jahani and von~Stengel~\cite{JahaniVonStengel2022} for automated analysis of $2\times 2\times 2$ games). For the asymmetric family $2 \times 2 \times n$, however, the available universal upper bounds---both Vid\={u}nas's benchmark
 \[
   V(2,2,n) = \frac{n^3 + 6n^2 + 8n}{3}
 \]
-and the subgame double-counting improvement $(n^3 + 14n)/3$ from~\cite{Besevic2026Exact223}---grows cubically as $\Theta(n^3)$, driven by the $\binom{n}{3}$ possible $(2,2,3)$ supports, each admitting up to $c(2,2,3) = 2$ equilibria.
+and the subgame double-counting improvement $(n^3 + 14n)/3$ from~\cite{Besevic2026Exact223}---grow cubically as $\Theta(n^3)$, driven by the $\binom{n}{3}$ possible $(2,2,3)$ supports, each admitting up to $c(2,2,3) = 2$ equilibria.
 
-In this paper we show that this cubic growth is an artifact of treating the $\binom{n}{3}$ triples independently. Lifting Player~2's bilinear payoffs into $\R^4$ via the Segre embedding maps active Player~2 supports to exposed faces of a $4$-dimensional convex polytope, immediately collapsing the number of realizable $(2,2,3)$ supports from $\binom{n}{3} = \Theta(n^3)$ to at most $f_2(Q) \le n(n-3) = O(n^2)$. Combining this polytope bound with a new elementary linear-algebraic obstruction on the hyperbolic paraboloid $z = xy$ cuts the bound further to $2.75\,n^2$ and unlocks a general asymptotic exponent drop across $d_1 \times d_2 \times n$ games.
+In this paper we extend the convex-polytope philosophy of Keiding~\cite{Keiding1997} and von~Stengel~\cite{vonStengel1999} to three-player $d_1 \times d_2 \times n$ games: lifting Player~2's bilinear payoffs into $\R^{d_1 d_2}$ via the Segre embedding maps active Player~2 supports to exposed faces of a $(d_1 d_2)$-dimensional convex polytope. For $2 \times 2 \times n$ games ($d_1 d_2 = 4$), this immediately collapses the number of realizable $(2,2,3)$ supports from $\binom{n}{3} = \Theta(n^3)$ to at most $f_2(Q) \le n(n-3) = O(n^2)$---to our knowledge, the first quadratic upper bound on $\mu(2,2,n)$. Combining this polytope bound with a new elementary linear-algebraic obstruction on the hyperbolic paraboloid $z = xy$ cuts the bound further to $2.75\,n^2$ and unlocks a general asymptotic exponent drop across $d_1 \times d_2 \times n$ games.
 
 \begin{theorem}[Segre--Polytope Quadratic Bound for $2 \times 2 \times n$]
 \label{thm:quadratic-22n}
@@ -94,13 +94,13 @@ Whenever $\lfloor d_1 d_2 / 2 \rfloor < d_1 + d_2 - 1$---which holds for every $
 \end{enumerate}
 \end{theorem}
 
-\begin{theorem}[Hyperbolic-Paraboloid Ray Theorem and Sharpness]
+\begin{theorem}[Hyperbolic-Paraboloid Ray Theorem and Exact Sharpness]
 \label{thm:ray}
 In any generic $2 \times 2 \times 4$ game, the four bilinear payoffs $u_0,u_1,u_2,u_3$ of Player~2 admit at most $7$ active triple-indifference points $(x,y) \in \R^2$ where three actions tie strictly above the fourth; in particular,
 \[
   n_{(2,2,3)} \le 7 < 8 = 2\binom{4}{3}.
 \]
-Moreover, the geometric bound $7$ is sharp: there exists an explicit small-integer $4$-tuple of bilinear surfaces on $(0,1)^2$ realizing all $7$ strict active triple-indifference points.
+Moreover, this bound is sharp for full $2 \times 2 \times 4$ normal-form games: there exists an explicit small-integer $2 \times 2 \times 4$ game $G_{\mathrm{ray7}}$ possessing $7$ pairwise distinct, strictly regular Nash equilibria of support type $(2,2,3)$, so $\max n_{(2,2,3)}(2,2,4) = 7$.
 \end{theorem}
 
 \begin{theorem}[Sharp Bounds for $2 \times 2 \times 4$ and Cascade Corollaries]
@@ -283,7 +283,7 @@ If all four rays $d \in \{0,1,2,3\}$ had $2$ positive intersections with $\mathc
 a contradiction! Since each ray meets the quadratic surface $\mathcal{H}$ at most twice, at least one ray has at most $1$ positive hit, so the total number of active triple-indifference points is at most $2 + 2 + 2 + 1 = 7$.
 \end{proof}
 
-\begin{example}[Explicit Sharpness Witness Realizing $7$ Active Triple Points in $(0,1)^2$]
+\begin{example}[Explicit Full $2 \times 2 \times 4$ Game $G_{\mathrm{ray7}}$ Realizing $7$ Regular $(2,2,3)$ Equilibria]
 \label{ex:ray-sharp}
 Take $O = (0,0,-1)$ and the positively dependent rays $v_0 = (1,3,4)$, $v_1 = (-3,-1,4)$, $v_2 = (1,1,3)$, $v_3 = (1,-3,-11)$ (with $\lambda_0=\lambda_1=\lambda_2=\lambda_3=1$ and $\det[v_1,v_2,v_3] = -24 \neq 0$). Setting $f_0 \equiv 0$ and $(n_1,n_2,n_3)^T = \det[v_1,v_2,v_3]\,[v_1,v_2,v_3]^{-1}$ yields the four bilinear functions
 \begin{align*}
@@ -294,7 +294,12 @@ which realize $7$ strict active triple-indifference points: two on $R_0$ at $t \
 \[
   u_0 = [0,0,0,0], \quad u_1 = [-178,62,6,-10], \quad u_2 = [-373,179,15,-73], \quad u_3 = [-113,55,-45,-5].
 \]
-(Note that this establishes geometric sharpness of $7$ for the upper envelope of four bilinear surfaces; whether a full $2 \times 2 \times 4$ game can simultaneously achieve $7$ Nash equilibria of type $(2,2,3)$ with positive Player~2 weights remains open---our witness $G_{29}$ below attains $6$.)
+Equipping these Player~2 payoffs with the tiny-integer Player~0 and Player~1 payoff-difference tables
+\[
+  D^{(0)}_{\mathrm{ray7}} = \begin{pmatrix} -5 & 2 & 1 & -5 \\ 4 & 2 & 2 & -4 \end{pmatrix}, \qquad
+  D^{(1)}_{\mathrm{ray7}} = \begin{pmatrix} -3 & -1 & 4 & -3 \\ 5 & -5 & 0 & 3 \end{pmatrix}
+\]
+yields a full $2 \times 2 \times 4$ normal-form game $G_{\mathrm{ray7}}$ in which all $7$ active triple-indifference points carry strictly positive Player~2 mixed weights ($\min z_k \approx 0.0811 > 0$), strict off-support slacks ($\ge 4$), and nonvanishing support Jacobians $\det(-J) \neq 0$ (four rational equilibria, two in $\Q(\sqrt{5})$, and one in $\Q(\sqrt{133})$). All $7$ strictly regular $(2,2,3)$ Nash equilibria of $G_{\mathrm{ray7}}$ are formally certified from first principles in \texttt{Nash22n/\allowbreak RaySharpness7.lean} (\texttt{G\_\allowbreak ray7\_\allowbreak has\_\allowbreak 7\_\allowbreak regular\_\allowbreak 223\_\allowbreak equilibria}), proving the exact sharp game-theoretic maximum $\max n_{(2,2,3)}(2,2,4) = 7$.
 \end{example}
 
 \section{Tight Bounds for $2 \times 2 \times 4$: $29 \le \mu(2,2,4) \le 33$ and Cascade Corollaries}
@@ -391,16 +396,16 @@ by Wilson's oddness theorem~\cite{Wilson1971}.
 All algebraic, geometric, lower-bound, and combinatorial upper-bound proofs in this paper are formally verified in \textbf{Lean~4.36.0} (with zero \texttt{sorry}, zero \texttt{admit}, and zero \texttt{native\_decide}):
 \begin{itemize}
   \item \texttt{Nash22n/\allowbreak PolytopeBounds.lean}: certifies the $4$D simplicial polytope bound (\texttt{segre\_\allowbreak polytope\_\allowbreak 4d\_\allowbreak f2}), the quadratic bounds $3n^2 - 2n$ and $\lfloor (11n^2 - 5n)/4 \rfloor$ (\texttt{quadratic\_\allowbreak upper\_\allowbreak bound\_\allowbreak 22n}, \texttt{quadratic\_\allowbreak upper\_\allowbreak bound\_\allowbreak 22n\_\allowbreak sharpened}), the cyclic-polytope inequalities for $2\times 3\times n$ and $3\times 3\times n$ (\texttt{cyclic6\_\allowbreak f3\_\allowbreak beats\_\allowbreak binom4}, \texttt{cyclic9\_\allowbreak f4\_\allowbreak beats\_\allowbreak binom5}), the Hyperbolic-Paraboloid Ray Theorem over $\R$ (\texttt{hyperbolic\_\allowbreak paraboloid\_\allowbreak ray\_\allowbreak theorem}, \texttt{hyperbolic\_\allowbreak paraboloid\_\allowbreak ray\_\allowbreak count\_\allowbreak le\_\allowbreak 7}), the Strictly-Monotone 1D Upper-Envelope Lemma, and the cascade bounds $\mu(2,2,5) \le 57$ and $\mu(2,2,6) \le 91$.
-  \item \texttt{Nash22n/Game224.lean} and \texttt{Nash22n/LowerBound29.lean}: certify from first principles over $\R$ that $G_{29}$ admits $29$ pairwise distinct, quasi-strict, regular Nash equilibria (\texttt{G29\_\allowbreak has\_\allowbreak 29\_\allowbreak regular\_\allowbreak nash\_\allowbreak equilibria}) with exact Shapley index signs $15(+1) + 14(-1) = +1$ (\texttt{G29\_\allowbreak shapley\_\allowbreak index\_\allowbreak signs}).
+  \item \texttt{Nash22n/Game224.lean}, \texttt{Nash22n/LowerBound29.lean}, and \texttt{Nash22n/\allowbreak RaySharpness7.lean}: certify from first principles over $\R$ that $G_{29}$ admits $29$ pairwise distinct, quasi-strict, regular Nash equilibria (\texttt{G29\_\allowbreak has\_\allowbreak 29\_\allowbreak regular\_\allowbreak nash\_\allowbreak equilibria}) with exact Shapley index signs $15(+1) + 14(-1) = +1$ (\texttt{G29\_\allowbreak shapley\_\allowbreak index\_\allowbreak signs}), and that $G_{\mathrm{ray7}}$ admits $7$ pairwise distinct, strictly regular $(2,2,3)$ Nash equilibria (\texttt{G\_\allowbreak ray7\_\allowbreak has\_\allowbreak 7\_\allowbreak regular\_\allowbreak 223\_\allowbreak equilibria}).
   \item \texttt{Nash22n/UpperBound224.lean}: proves purely inside the Lean~4 kernel (\texttt{decide}) that every one of the $24^4 \cdot 2^{16} = 21{,}743{,}271{,}936$ generic $2 \times 2 \times 4$ sign patterns satisfies $\mathrm{tot} \le 34$, hence $\mu(2,2,4) \le 33$ (\texttt{all\_\allowbreak 13824\_\allowbreak ords\_\allowbreak pruned\_\allowbreak or\_\allowbreak in\_\allowbreak 76}, \texttt{all\_\allowbreak 76\_\allowbreak orbits\_\allowbreak le\_\allowbreak 34}, \texttt{upper\_\allowbreak bound\_\allowbreak 224\_\allowbreak 33}).
 \end{itemize}
 Axiom audit (\texttt{\#print axioms}) confirms that every theorem depends solely on at most the three standard Lean/Mathlib axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with \texttt{all\_\allowbreak 13824\_\allowbreak ords\_\allowbreak pruned\_\allowbreak or\_\allowbreak in\_\allowbreak 76} depending on no axioms at all, and zero \texttt{sorryAx} or compiler-trust axioms.
 
 \emph{Scope of formalization.} Connecting the formally verified combinatorial and geometric certificates to an arbitrary generic normal-form game relies on four classical external theorems cited from the literature: Wilson's oddness theorem~\cite{Wilson1971}, Shapley's index sum $+1$ on $2 \times 2 \times 2$ subgames~\cite{Shapley1974} (with the $2\times 2\times 2$ opposite-index lemma proved in~\cite{Besevic2026Exact223}), McKelvey--McLennan's mixed-volume bounds $c(s_1,s_2,s_3)$~\cite{McKelveyMcLennan1997}, and McMullen's Upper Bound Theorem~\cite{McMullen1970} (for $D \ge 6$ in Theorem~\ref{thm:universal-mcmullen}; in dimension $D = 4$, our proof of Theorem~\ref{thm:quadratic-22n} uses only Euler's formula and simplicial ridge double counting).
 
-Independently of Lean~4, a $260$-digit \texttt{mpmath} + exact \texttt{SymPy} script (\texttt{verify\_260digits.py}) checks all $29$ symbolic equilibria of $G_{29}$, and a standalone zero-dependency Rust certifier (\texttt{src/main.rs}) independently verifies $G_{29}$ across all $135$ supports, exhaustively checks all $21{,}743{,}271{,}936$ sign patterns in $0.005\,\mathrm{s}$, and verifies all $7$ active triple-indifference points of Example~\ref{ex:ray-sharp} inside $(0,1)^2$.
+Independently of Lean~4, a $260$-digit \texttt{mpmath} + exact \texttt{SymPy} script (\texttt{verify\_260digits.py}) checks all $29$ symbolic equilibria of $G_{29}$, and a standalone zero-dependency Rust certifier (\texttt{src/main.rs}) independently verifies $G_{29}$ across all $135$ supports, exhaustively checks all $21{,}743{,}271{,}936$ sign patterns in $0.006\,\mathrm{s}$, and verifies all $7$ strictly regular $(2,2,3)$ Nash equilibria of $G_{\mathrm{ray7}}$ in Example~\ref{ex:ray-sharp}.
 
-\begin{thebibliography}{13}
+\begin{thebibliography}{14}
 
 \bibitem{Besevic2026Exact45}
 I.~Besevic,
@@ -426,6 +431,12 @@ Math.\ Oper.\ Res.\ (2025), \href{https://doi.org/10.1287/moor.2024.0809}{doi:10
 S.~Jahani and B.~von~Stengel,
 \emph{Automated equilibrium analysis of $2 \times 2 \times 2$ games},
 London School of Economics Working Paper (2022); S.~Jahani, PhD thesis, London School of Economics (2024).
+
+\bibitem{Keiding1997}
+H.~Keiding,
+\emph{On the maximal number of Nash equilibria in an $n \times n$ bimatrix game},
+Games Econom.\ Behav.\ \textbf{21} (1997), no.~1--2, 148--160,
+\href{https://doi.org/10.1006/game.1997.0594}{doi:10.1006/game.1997.0594}.
 
 \bibitem{McKelveyMcLennan1997}
 R.~D.~McKelvey and A.~McLennan,
