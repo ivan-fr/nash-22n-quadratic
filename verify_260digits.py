@@ -295,7 +295,9 @@ def main():
             "x_approx": float(e["xm"]), "y_approx": float(e["ym"]), "z_approx": [float(v) for v in e["zm"]],
             "min_slack": e["min_slack"],
         })
-    with open("/Users/ivanbesevic/Documents/work/nash-22n-quadratic/exact29_data.json", "w") as f:
+    import os
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "exact29_data.json")
+    with open(out_path, "w") as f:
         json.dump({"d0": D0, "d1": D1, "u2": U2, "count": len(out), "index_sum": idx_sum, "equilibria": out}, f, indent=2)
 
 if __name__ == "__main__":
