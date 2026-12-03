@@ -1,0 +1,58 @@
+name: Verify Nash 2x2xn Quadratic Bounds
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify-rust-and-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run standalone Rust certifier
+        run: cargo run --release
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install SymPy and mpmath
+        run: pip install sympy mpmath
+      - name: Run 260-digit symbolic Python certifier
+        run: python3 verify_260digits.py
+
+  verify-lean4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache and build Nash22n
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build Nash22n
+      - name: Audit axioms and verify zero sorryAx / zero Lean.ofReduceBool
+        working-directory: lean
+        run: |
+          lake env lean --stdin << 'EOF' | tee axioms.log
+          import Nash22n
+          #print axioms Nash22n.segre_polytope_4d_f2
+          #print axioms Nash22n.quadratic_upper_bound_22n
+          #print axioms Nash22n.quadratic_upper_bound_22n_sharpened
+          #print axioms Nash22n.cyclic6_f3_beats_binom4
+          #print axioms Nash22n.cyclic9_f4_beats_binom5
+          #print axioms Nash22n.hyperbolic_paraboloid_ray_theorem
+          #print axioms Nash22n.hyperbolic_paraboloid_ray_count_le_7
+          #print axioms Nash22n.upper_bound_225_57
+          #print axioms Nash22n.upper_bound_226_91
+          #print axioms Nash22n.G29_has_29_regular_nash_equilibria
+          #print axioms Nash22n.G29_shapley_index_signs
+          #print axioms Nash22n.all_13824_ords_pruned_or_in_76
+          #print axioms Nash22n.all_76_orbits_le_34
+          #print axioms Nash22n.upper_bound_224_33
+          EOF
+          ! grep -E "sorryAx|ofReduceBool|ofReduceNat|trustCompiler" axioms.log

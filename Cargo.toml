@@ -1,0 +1,8 @@
+[package]
+name = "nash-22n-quadratic-verifier"
+version = "1.0.0"
+edition = "2021"
+description = "Standalone exact verifier for Segre-Polytope quadratic upper bounds and 29 <= mu(2,2,4) <= 33"
+
+[profile.release]
+opt-level = 3
